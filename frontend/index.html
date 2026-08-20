@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevFest Noida 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --bg: #0B0D14;
+    --bg-2: #0F1119;
+    --surface: rgba(255,255,255,0.045);
+    --surface-hover: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.09);
+    --text: #E8EAF0;
+    --text-dim: #8B90A3;
+    --indigo: #6C5CE7;
+    --amber: #F5A623;
+    --mint: #5EEAD4;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+  ::selection { background: var(--indigo); color: white; }
+
+  /* Ambient background mesh */
+  .mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(108,92,231,0.25), transparent 45%),
+      radial-gradient(circle at 80% 15%, rgba(94,234,212,0.12), transparent 40%),
+      radial-gradient(circle at 60% 70%, rgba(245,166,35,0.10), transparent 45%);
+    pointer-events: none;
+  }
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.035;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  nav.topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 32px;
+    backdrop-filter: blur(12px);
+    background: rgba(11,13,20,0.55);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .logo span { color: var(--mint); }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; color: var(--text-dim); }
+  .nav-links a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .cta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    padding: 8px 16px;
+    background: var(--indigo);
+    color: white;
+    border-radius: 100px;
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+
+  /* ---- Hero ---- */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 90px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--mint);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 12px var(--mint);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  h1.hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(48px, 8vw, 108px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+  }
+  h1.hero-title .line { display: block; overflow: hidden; }
+  h1.hero-title .line span { display: inline-block; }
+  h1.hero-title .grad {
+    background: linear-gradient(100deg, var(--indigo), var(--mint) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  .hero-actions { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+  .btn-primary, .btn-ghost {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 26px;
+    border-radius: 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .btn-primary { background: var(--indigo); color: white; }
+  .btn-primary:hover { transform: translateY(-2px); background: #7c6df0; }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+  .btn-ghost:hover { background: var(--surface-hover); transform: translateY(-2px); }
+
+  .hero-stats { display: flex; gap: 40px; margin-top: 72px; flex-wrap: wrap; }
+  .stat-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; color: var(--text); }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-dim); letter-spacing: 0.03em; margin-top: 2px; }
+
+  /* ---- Section shared ---- */
+  section { position: relative; z-index: 2; padding: 120px 0; }
+  .section-head { margin-bottom: 56px; }
+  .section-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--amber); letter-spacing: 0.04em; margin-bottom: 14px; }
+  h2.section-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.02em; max-width: 640px; }
+
+  /* ---- Tracks ---- */
+  .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .track-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px 26px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .track-card:hover { border-color: rgba(108,92,231,0.5); transform: translateY(-4px); }
+  .track-tag { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--mint); margin-bottom: 16px; }
+  .track-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+  .track-card p { color: var(--text-dim); font-size: 14.5px; line-height: 1.6; }
+
+  /* ---- Speaker cards (interactive tilt) ---- */
+  .speaker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .speaker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: border-color 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .speaker-card:hover { border-color: rgba(94,234,212,0.5); }
+  .speaker-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--mint));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: #0B0D14;
+    margin-bottom: 16px;
+  }
+  .speaker-card h4 { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; margin-bottom: 4px; }
+  .speaker-role { font-size: 13px; color: var(--text-dim); margin-bottom: 12px; }
+  .speaker-topic {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--amber);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---- Terminal widget (signature element) ---- */
+  .terminal-shell {
+    background: #0A0C12;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(108,92,231,0.25);
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #FF5F57; } .dot.y { background: #FEBC2E; } .dot.g { background: #28C840; }
+  .terminal-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+  .terminal-body {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 22px 20px;
+    min-height: 260px;
+    max-height: 340px;
+    overflow-y: auto;
+    line-height: 1.7;
+  }
+  .terminal-body .out { color: var(--text-dim); white-space: pre-wrap; margin-bottom: 4px; }
+  .terminal-body .out.accent { color: var(--mint); }
+  .terminal-line { display: flex; align-items: center; gap: 8px; }
+  .terminal-line .prompt { color: var(--indigo); font-weight: 700; }
+  .terminal-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    flex: 1;
+    caret-color: var(--mint);
+  }
+  .terminal-hint { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 14px; }
+  .terminal-hint kbd { background: var(--surface); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; }
+
+  /* ---- Footer CTA ---- */
+  .footer-cta {
+    text-align: center;
+    padding: 100px 0 60px;
+  }
+  .footer-cta h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 5vw, 56px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 24px; }
+  footer { text-align: center; padding-bottom: 40px; color: var(--text-dim); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero-stats { gap: 26px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="mesh"></div>
+<div class="grain"></div>
+
+<nav class="topbar">
+  <div class="logo">DevFest<span>.</span>Noida</div>
+  <div class="nav-links">
+    <a href="#tracks">Tracks</a>
+    <a href="#speakers">Speakers</a>
+    <a href="#terminal">Console</a>
+  </div>
+  <a href="#register" class="cta-pill">$ register --now</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">GDG NOIDA — MARCH 2026 — IN-PERSON</div>
+    <h1 class="hero-title">
+      <div class="line"><span>Build loud.</span></div>
+      <div class="line"><span class="grad">Ship&nbsp;live.</span></div>
+    </h1>
+    <p class="hero-sub">
+      A day of talks that turn into builds, and builds that turn into things you'll actually use.
+      No slide decks without a terminal open somewhere nearby.
+    </p>
+    <div class="hero-actions">
+      <a href="#register" class="btn-primary">Get your pass →</a>
+      <a href="#terminal" class="btn-ghost">Open the console</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">40+</div><div class="stat-label">SPEAKERS &amp; BUILDERS</div></div>
+      <div><div class="stat-num">1,200</div><div class="stat-label">DEVELOPERS EXPECTED</div></div>
+      <div><div class="stat-num">6</div><div class="stat-label">LIVE-BUILD TRACKS</div></div>
+    </div>
+  </section>
+
+  <!-- TRACKS -->
+  <section id="tracks">
+    <div class="section-head">
+      <div class="section-eyebrow">// WHAT'S ON</div>
+      <h2 class="section-title">Tracks built for people who'd rather ship than sit</h2>
+    </div>
+    <div class="track-grid">
+      <div class="track-card"><div class="track-tag">TRACK 01</div><h3>AI &amp; ML in Production</h3><p>Beyond the demo — what breaks when your model meets real traffic, real users, real edge cases.</p></div>
+      <div class="track-card"><div class="track-tag">TRACK 02</div><h3>Cloud &amp; Infra</h3><p>Scaling stories from teams who've actually paid the bill for getting it wrong once.</p></div>
+      <div class="track-card"><div class="track-tag">TRACK 03</div><h3>Mobile &amp; Cross-Platform</h3><p>Native feel, one codebase — the trade-offs nobody puts in the release notes.</p></div>
+      <div class="track-card"><div class="track-tag">TRACK 04</div><h3>Open Source</h3><p>Maintainers on what it actually takes to keep a project alive past its first star.</p></div>
+      <div class="track-card"><div class="track-tag">TRACK 05</div><h3>Web Platform</h3><p>The browser APIs shipping quietly this year that are about to change how you build.</p></div>
+      <div class="track-card"><div class="track-tag">TRACK 06</div><h3>Live Build Wall</h3><p>Bring a side-project. Get a table, a power socket, and an audience.</p></div>
+    </div>
+  </section>
+
+  <!-- SPEAKERS -->
+  <section id="speakers">
+    <div class="section-head">
+      <div class="section-eyebrow">// LINEUP</div>
+      <h2 class="section-title">A few of the people taking the mic</h2>
+    </div>
+    <div class="speaker-grid" id="speakerGrid">
+      <div class="speaker-card"><div class="speaker-avatar">RK</div><h4>Riya Kapoor</h4><div class="speaker-role">Staff Engineer, Cloud Platform</div><div class="speaker-topic">$ talk --topic="scaling-at-3am"</div></div>
+      <div class="speaker-card"><div class="speaker-avatar">AV</div><h4>Arjun Verma</h4><div class="speaker-role">ML Lead, Applied Research</div><div class="speaker-topic">$ talk --topic="prod-grade-rag"</div></div>
+      <div class="speaker-card"><div class="speaker-avatar">SN</div><h4>Sana Nair</h4><div class="speaker-role">DevRel, Open Source</div><div class="speaker-topic">$ talk --topic="maintainer-burnout"</div></div>
+      <div class="speaker-card"><div class="speaker-avatar">KT</div><h4>Karan Thakur</h4><div class="speaker-role">Founder, DevTools Startup</div><div class="speaker-topic">$ talk --topic="build-in-public"</div></div>
+    </div>
+  </section>
+
+  <!-- TERMINAL (signature widget) -->
+  <section id="terminal">
+    <div class="section-head">
+      <div class="section-eyebrow">// TRY IT</div>
+      <h2 class="section-title">This console is real. Type something.</h2>
+    </div>
+    <div class="terminal-shell">
+      <div class="terminal-bar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="terminal-title">guest@devfest-noida — zsh</div>
+      </div>
+      <div class="terminal-body" id="termBody">
+        <div class="out">DevFest Noida terminal v2026.1 — type <span class="accent">help</span> to see what's here.</div>
+        <div class="terminal-line" id="inputLine">
+          <span class="prompt">❯</span>
+          <input type="text" class="terminal-input" id="termInput" autocomplete="off" spellcheck="false" aria-label="Terminal command input" />
+        </div>
+      </div>
+    </div>
+    <p class="terminal-hint">Try <kbd>help</kbd>, <kbd>whoami</kbd>, <kbd>badge</kbd>, or <kbd>register</kbd></p>
+  </section>
+
+  <!-- FOOTER CTA -->
+  <section class="footer-cta" id="register">
+    <h2>Passes go live<br/>March 1st.</h2>
+    <a href="#" class="btn-primary">Join the waitlist →</a>
+  </section>
+
+</div>
+
+<footer>© 2026 GDG Noida — built by the community, for the community</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.timeline({ defaults: { ease: "power3.out" } })
+  .from(".eyebrow", { opacity: 0, y: 14, duration: 0.6 })
+  .from("h1.hero-title .line span", { yPercent: 110, duration: 0.9, stagger: 0.12 }, "-=0.3")
+  .from(".hero-sub", { opacity: 0, y: 16, duration: 0.7 }, "-=0.4")
+  .from(".hero-actions a", { opacity: 0, y: 14, duration: 0.6, stagger: 0.1 }, "-=0.4")
+  .from(".hero-stats > div", { opacity: 0, y: 14, duration: 0.6, stagger: 0.1 }, "-=0.3");
+
+// Scroll reveals
+gsap.utils.toArray(".track-card, .speaker-card").forEach((el, i) => {
+  gsap.from(el, {
+    opacity: 0,
+    y: 26,
+    duration: 0.6,
+    ease: "power2.out",
+    scrollTrigger: { trigger: el, start: "top 88%" },
+    delay: (i % 4) * 0.05
+  });
+});
+
+gsap.from(".section-eyebrow, .section-title", {
+  opacity: 0, y: 20, duration: 0.7, ease: "power2.out",
+  scrollTrigger: { trigger: "#tracks", start: "top 80%" }
+});
+
+// Speaker card tilt-on-hover
+document.querySelectorAll(".speaker-card").forEach(card => {
+  card.addEventListener("mousemove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const rx = ((y / r.height) - 0.5) * -10;
+    const ry = ((x / r.width) - 0.5) * 10;
+    gsap.to(card, { rotateX: rx, rotateY: ry, duration: 0.4, ease: "power2.out", transformPerspective: 600 });
+  });
+  card.addEventListener("mouseleave", () => {
+    gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, ease: "power2.out" });
+  });
+});
+
+// ---- Terminal easter egg ----
+const termBody = document.getElementById("termBody");
+const termInput = document.getElementById("termInput");
+const inputLine = document.getElementById("inputLine");
+
+const COMMANDS = {
+  help: () => `Available commands:\n  help       — show this list\n  whoami     — who's typing?\n  badge      — generate a DevFest badge\n  register   — jump to registration\n  speakers   — list confirmed speakers\n  sudo       — try it`,
+  whoami: () => `guest@devfest-noida\nstatus: curious developer, probably shipping something\n`,
+  speakers: () => `Riya Kapoor · Arjun Verma · Sana Nair · Karan Thakur\n+ 36 more announced closer to the date`,
+  register: () => { window.location.hash = "#register"; return "→ scrolling to registration…"; },
+  sudo: () => `Nice try. You have exactly the permissions a guest should have. 😄`,
+  badge: () => {
+    const id = Math.random().toString(36).slice(2, 7).toUpperCase();
+    return `Generating badge…\n\n┌────────────────────────┐\n│  DEVFEST NOIDA 2026    │\n│  ATTENDEE #${id}        │\n│  status: CONFIRMED      │\n└────────────────────────┘\n\nScreenshot this. It's yours.`;
+  }
+};
+
+function printOutput(text, accent = false) {
+  const line = document.createElement("div");
+  line.className = "out" + (accent ? " accent" : "");
+  line.textContent = text;
+  termBody.insertBefore(line, inputLine);
+  termBody.scrollTop = termBody.scrollHeight;
+}
+
+function printCommand(cmd) {
+  const line = document.createElement("div");
+  line.className = "out";
+  line.innerHTML = `<span style="color:var(--indigo)">❯</span> ${cmd}`;
+  termBody.insertBefore(line, inputLine);
+}
+
+termInput.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const raw = termInput.value.trim();
+  if (!raw) return;
+  printCommand(raw);
+  const cmd = raw.toLowerCase();
+  if (COMMANDS[cmd]) {
+    printOutput(COMMANDS[cmd](), cmd === "badge");
+  } else {
+    printOutput(`command not found: ${raw} — type "help" to see what's available`);
+  }
+  termInput.value = "";
+  termBody.scrollTop = termBody.scrollHeight;
+});
+
+document.getElementById("terminal").addEventListener("click", () => termInput.focus());
+</script>
+</body>
+</html>
